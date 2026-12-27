@@ -6,7 +6,7 @@ Five independent portfolios in one site, switched from the button in the top bar
 
 | World | File | Idea |
 |---|---|---|
-| One sheet | `world-fold.js` | A sheet of paper that folds into each project |
+| One sheet | `world-fold.js` | A sheet of paper that folds into each project. Opens as a table of paper pieces you can pick up, a plane that flies, and a sheet you can crumple |
 | Follow the thread | `world-thread.js` | An embroidered kingfisher, and the orange thread it pulls through the page |
 | Two sides | `world-turn.js` | A solid 3D block that reads differently from each side |
 | The long way round | `world-walk.js` | Nine letters, each built from something I've done |

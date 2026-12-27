@@ -94,7 +94,7 @@ html,body{margin:0;height:100%;overflow:hidden;background:#B5D0E4}
 #poster{position:fixed;inset:0;z-index:20;background:#B5D0E4;color:#17203A;font:500 20px/1.42 'Hanken Grotesk',sans-serif;pointer-events:none}
 #poster img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
 #poster .me{position:absolute;left:clamp(24px,3.3vw,60px);top:22px}#poster b{display:block;font-size:22px;line-height:1.2;font-weight:700}#poster .me span{display:block;font-size:18px;line-height:1.3}#poster i{font-style:normal}
-@media(max-width:599px),(max-aspect-ratio:112/100){#poster .me{left:20px;top:14px}#poster b{font-size:19px}#poster .me span{font-size:16px}}@media(max-width:599px){#poster .me i{display:none}}
+@media(max-width:599px),(max-aspect-ratio:112/100){#poster .me{left:20px;top:14px}#poster b{font-size:19px}#poster .me span{font-size:16px}}@media(max-width:599px),(max-width:820px) and (max-height:480px){#poster .me i{display:none}}
 @media(max-height:479px){#poster .me{top:12px}#poster b{font-size:18px}#poster .me span{font-size:16px;line-height:1.2}}
 html.other #poster{display:none}
 

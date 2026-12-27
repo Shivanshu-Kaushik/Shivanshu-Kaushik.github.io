@@ -52,6 +52,7 @@ function Map_(c, r) {
     const rest = 17, a = []; for (let k = 0; k < nc; k++) a.push(mix(180, rest, part(f, .42 + .04 * (nc - 1 - k), .94)));
     a.push(mix(180, 0, part(f, .2, .5))); for (let k = 0; k < nr - 1; k++) a.push(mix(180, 0, part(f, .04 + .12 * (nr - 2 - k), .32 + .12 * (nr - 2 - k))));
     const w = part(f, .8, 1), t = a[nc - 1] / 2 * D2 * (a[nc - 1] < 90 ? 1 : (180 - a[nc - 1]) / 90), F = sh.pose(a); F.forEach(p => p.v.forEach((v, i) => { const z = p.s[i][1], k = Math.floor(z), q = z - k; v[1] += w * mix(rz[k] || 0, rz[k + 1] || 0, q); }));
+    if (w > 0) { const same = {}; F.forEach(p => p.v.forEach((v, i) => (same[p.s[i].map(q => q.toFixed(3))] ||= []).push(v))); for (const l of Object.values(same)) { const m = [0, 1, 2].map(k => l.reduce((q, v) => q + v[k], 0) / l.length); l.forEach(v => m.forEach((q, k) => { v[k] = mix(v[k], q, w); })); } }   // once it lies open, neighbours meet exactly
     put(o, sh, F, 0, 1, 1); o.each((x, y, z) => [x * Math.cos(t) - y * Math.sin(t), x * Math.sin(t) + y * Math.cos(t), z]).lift(); const m = part(f, .1, .9); slide(o, -mix(.5, c * .985 / 2, m), -mix(1.5, r / 2, m));
   };
 }
@@ -142,4 +143,21 @@ function letter(o, f, x) {
   const u = part(f, .7, 1); if (u > 0) { const w = .63, z0 = -.62 - u * .66, z1 = z0 + 1.36, y = .0016, up = .06 * u; o.poly([[-w, y + up, z0], [-w, y, z1], [w, y, z1], [w, y + up, z0]], [[0, 0], [0, 1], [1, 1], [1, 0]], 0, 0, 1); }
   o.lift(); return slide(o, 0, .3 * part(f, .6, 1));
 }
+// Crumpling. The sheet is folded over a dozen planes at odd angles, one after another, until it fits in a fist.
+// k: 0 flat, 1 a ball. `from` holds the sheet as it lies, six corners to a square, and the creases spread out from there.
+export function crumple(o, from, c, r, k, seed) {
+  let s = seed * 7919 + 17; const rnd = () => (s = (s * 16807) % 2147483647) / 2147483647, n = 15, F = []; for (let i = 0; i < 4; i++) rnd();
+  for (let i = 0; i < n; i++) { const a = rnd() * 6.2832 + i * 2.4, y = (rnd() - .5) * (.5 + i * .09), h = Math.sqrt(1 - Math.min(.9, y * y)), b = [Math.cos(a) * h, y, Math.sin(a) * h], w = ease(k * (n + 5) / 5 - i / 5); F.push({ b, d: mix(1.25, .4, Math.min(1, i / 9)) * (.85 + .3 * rnd()), w, up: Math.sin(Math.PI * w) }); }
+  const bit = (a, b, q) => { const v = Math.sin(a * 127.1 + b * 311.7 + q * 74.7 + seed) * 43758.5453; return v - Math.floor(v) - .5; }, rough = Math.min(1, k * 4) * .1;
+  const at = (u, v, p) => { const x0 = (u - .5) * c, z0 = (v - .5) * r, i = Math.round(u * 997), j = Math.round(v * 991); let q = [x0 + bit(i, j, 1) * rough, bit(i, j, 2) * rough * 1.4, z0 + bit(i, j, 3) * rough]; for (const f of F) { if (!f.w) continue; const d = q[0] * f.b[0] + q[1] * f.b[1] + q[2] * f.b[2] + f.d; if (d < 0) { q = q.map((e, m) => e - 2 * d * f.b[m] * f.w); q[1] -= d * f.up * .8; } } const l = Math.hypot(...q) || 1, t = ease((k - .4) / .6), g = mix(1, Math.min(1, (.5 + .16 * Math.min(1, l / 1.1)) / l), t), e = 1 - ease(k * 1.6); return [q[0] * g + (p[0] - x0) * e, q[1] * g + p[1] * e, q[2] * g + (p[2] - z0) * e]; };
+  const N = 6, cells = [], S = (j, m) => from.a[j * 9 + m];
+  for (let q = 0; q < from.n; q += 6) {
+    const C = [q, q + 1, q + 2, q + 5], put = (a, b) => { const w = [(1 - a) * (1 - b), a * (1 - b), a * b, (1 - a) * b], g = m => C.reduce((t, j, i) => t + S(j, m) * w[i], 0), u = g(3), v = g(4); return [at(u, v, [g(0), g(1), g(2)]), [u, v]]; }, G = []; for (let i = 0; i <= N; i++) for (let j = 0; j <= N; j++) G.push(put(i / N, j / N));
+    for (let i = 0; i < N; i++) for (let j = 0; j < N; j++) { const e = [G[i * (N + 1) + j], G[(i + 1) * (N + 1) + j], G[(i + 1) * (N + 1) + j + 1], G[i * (N + 1) + j + 1]], z = (i * 7 + j * 5 + q) % 3 ? e : [e[1], e[2], e[3], e[0]]; cells.push(z); }
+  }
+  for (let i = 0; i < cells.length; i++) { const z = cells[i * 173 % cells.length]; o.poly(z.map(x => x[0]), z.map(x => x[1]), 0, 1, 1); }   // shuffled, so a new print can arrive one facet at a time
+  o.lift(.01);
+}
+// the folds of the plane, as lines on a sheet two wide and three tall
+export const planeLines = () => { const seen = new Set(), L = []; for (const p of dart.p) p.s.forEach((a, i) => { const b = p.s[(i + 1) % p.s.length], k = [a, b].map(q => q.map(v => v.toFixed(2)).join()).sort().join(' '); if (!seen.has(k) && Math.hypot(a[0] - b[0], a[1] - b[1]) > .06) { seen.add(k); L.push([a, b]); } }); return L; };
 export const makeAll = tall => [tall ? Map_(3, 4) : Map_(4, 3), receipt, lungs, box, plane, screen, teller, letter];
