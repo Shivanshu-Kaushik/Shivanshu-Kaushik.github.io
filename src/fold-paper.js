@@ -105,7 +105,7 @@ function plane(o, f, x) {
   const c = 176 * part(f, .38, .54), e = 176 * part(f, .54, .7), w = part(f, .72, .98), wing = 66 * w, mid = 74 * w;
   put(o, dart, dart.pose([c, c, e, e, wing, wing, mid, mid]), 0, 1, 0); o.lift(); slide(o, -1, -1.5);
   const a = x.fly || {}, h = (a.head || 0) * w, p = (a.pitch || 0) * w, r = (a.roll || 0) * w; const cp = Math.cos(p), sp = Math.sin(p), cr = Math.cos(r), sr = Math.sin(r), T = turnY(h, 0, 0);
-  o.each((x0, y, z) => { y -= .3 * w; const y1 = y * cp - z * sp, z1 = y * sp + z * cp, x2 = x0 * cr - y1 * sr, y2 = x0 * sr + y1 * cr, q = T(x2, y2, z1); return [q[0] + (a.x || 0) * w, q[1] + (.3 + .75) * w + (a.y || 0) * w, q[2] + (a.z || 0) * w]; });
+  o.each((x0, y, z) => { y -= .3 * w; const y1 = y * cp - z * sp, z1 = y * sp + z * cp, x2 = x0 * cr - y1 * sr, y2 = x0 * sr + y1 * cr, q = T(x2, y2, z1); const k = mix(1, a.k || 1, w); return [q[0] * k + (a.x || 0) * w, q[1] * k + (.3 * k + .75) * w + (a.y || 0) * w, q[2] * k + (a.z || 0) * w]; });
 }
 // 5. the folding screen: four panels standing up
 const wide = new Sheet(4, 1).fold(3, 1, 3, 0, false).fold(2, 1, 2, 0, true).fold(1, 1, 1, 0, false);

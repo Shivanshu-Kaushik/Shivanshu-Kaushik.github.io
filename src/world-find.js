@@ -1,5 +1,6 @@
 // World 1: Spot the mistake. Two inks, pink and green. Where they agree they print dark; where they don't, you see it.
 import { clamp, calm, makeGlide, copyText } from './util.js';
+import { icon } from './icons.js';
 const P = '#FF9CC2', G = '#00B069', D = '#022F26', W = '#FFFFFF', SH = '#F47FAC', GD = '#007A4A', O = '#006C50', MINT = '#BFE9D5';
 
 // ---------- the three objects, drawn in a 200 x 200 box ----------
@@ -51,6 +52,37 @@ const CASES = {
 };
 const logo = `<svg viewBox="0 0 54 34" aria-hidden="true"><circle class="la" cx="17" cy="17" r="17"/><circle cx="37" cy="17" r="17" fill="${G}"/><path d="M27 3.3A17 17 0 0 1 27 30.7A17 17 0 0 1 27 3.3Z" fill="${D}"/></svg>`;
 
+// ---------- one desk, twice: training in Mysuru, then the permanent role in Noida ----------
+const INKED = ['invoice', 'xray', 'parcel', 'route', 'skills', 'letter', 'cv'];
+const ink2 = n => `<span class="ink" aria-hidden="true">${icon(n, 'ic i1')}${icon(n, 'ic i2')}</span>`;
+const CHANGED = [
+  { x: 23.5, y: 35, r: 30, t: 'The view', say: 'Mysore Palace in the window became the Noida skyline.' },
+  { x: 51.5, y: 26, r: 17, t: 'The date', say: '3 August became 17 December. 136 days of training in between.' },
+  { x: 48.5, y: 57, r: 19, t: 'The screen', say: 'An empty file became the AI Invoice Auditor, my capstone.' },
+  { x: 72.3, y: 62, r: 14, t: 'The badge', say: 'Trainee became permanent. The title stayed the same.' },
+  { x: 90.5, y: 60, r: 17, t: 'The plant', say: 'It grew. So did I.' },
+];
+function desk(now) {
+  const r = (x, y, w, h, f, q = 0) => `<rect x="${x}" y="${y}" width="${w}" height="${h}"${q ? ` rx="${q}"` : ''} fill="${f}"/>`, p = (d, f) => `<path d="${d}" fill="${f}"/>`, l = (d, c, w) => `<path d="${d}" fill="none" stroke="${c}" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round"/>`, dome = (x, y, w, h) => p(`M${x - w} ${y}C${x - w * 1.25} ${y - h * .7} ${x - w * .3} ${y - h * .8} ${x} ${y - h * 1.25}C${x + w * .3} ${y - h * .8} ${x + w * 1.25} ${y - h * .7} ${x + w} ${y}Z`, G);
+  let s = r(0, 0, 640, 312, P) + r(0, 296, 640, 64, SH) + r(0, 292, 640, 6, W);
+  // the window
+  s += r(42, 38, 226, 176, W, 6) + r(54, 50, 202, 152, now ? '#8FD8B9' : MINT) + `<g>`;
+  if (!now) { s += `<circle cx="220" cy="82" r="17" fill="${W}"/>` + r(66, 156, 178, 46, GD) + r(138, 120, 34, 82, GD) + dome(155, 121, 17, 26) + [78, 112, 198, 232].map(x => r(x - 8, 138, 16, 64, GD) + dome(x, 139, 9, 14)).join('') + [74, 92, 110, 128, 176, 194, 212, 230].map(x => p(`M${x} 202V182a6 6 0 0 1 12 0V202Z`, MINT)).join('') + p('M148 202V166a7 7 0 0 1 14 0V202Z', MINT); }
+  else { s += [[62, 112, 34, 90], [100, 84, 30, 118], [134, 128, 28, 74], [166, 66, 36, 136], [206, 104, 40, 98]].map(([x, y, w, h], i) => r(x, y, w, h, i % 2 ? D : GD) + Array.from({ length: Math.floor(h / 17) }, (_, j) => [0, 1].map(k => r(x + 6 + k * (w / 2 - 1), y + 8 + j * 17, w / 2 - 10, 8, (i * 3 + j * 2 + k) % 5 ? '#4FAF8C' : W)).join('')).join('')).join('') + r(183, 48, 3, 20, D); }
+  s += '</g>' + r(152, 50, 6, 152, W) + r(54, 122, 202, 6, W) + r(34, 208, 242, 10, W);
+  // the calendar
+  s += r(300, 58, 62, 74, SH, 4) + r(296, 54, 62, 74, W, 4) + r(296, 54, 62, 22, D, 4) + `<text x="327" y="71" text-anchor="middle" style="font:800 15px 'Anek Latin'" fill="${W}">${now ? 'DEC' : 'AUG'}</text><text x="327" y="116" text-anchor="middle" style="font:800 36px 'Anek Latin'" fill="${now ? GD : D}">${now ? '17' : '3'}</text>`;
+  // the person
+  s += p('M404 262V212C404 172 426 158 463 158C500 158 522 172 522 212V262Z', now ? GD : D) + r(452, 140, 22, 26, W) + `<circle cx="463" cy="118" r="33" fill="${W}"/>` + p('M429 118C424 80 448 72 468 76C492 72 504 92 497 118C492 104 482 100 470 102C452 104 438 100 429 118Z', D) + `<circle cx="452" cy="121" r="3.6" fill="${D}"/><circle cx="475" cy="121" r="3.6" fill="${D}"/>` + l('M454 133q10 8 19 0', D, 3.4);
+  s += l('M445 160L463 200L481 160', now ? P : G, 5) + r(446, 198, 34, 44, W, 4) + r(446, 198, 34, 13, now ? G : P, 4) + r(452, 217, 22, 4, D) + r(452, 226, now ? 22 : 14, 4, D) + (now ? l('M456 235l5 4l9 -9', G, 3.4) : '');
+  // the desk and what's on it
+  s += r(96, 254, 520, 15, W) + r(96, 269, 520, 5, SH) + r(122, 274, 13, 66, D) + r(577, 274, 13, 66, D) + r(303, 234, 16, 20, D) + r(282, 249, 58, 6, D) + r(250, 152, 122, 86, D, 6) + r(257, 159, 108, 70, now ? W : '#0B4A3C');
+  s += now ? r(264, 166, 40, 7, D) + [180, 192, 204, 216].map((y, i) => r(264, y, 44, 6, i === 2 ? P : G) + r(316, y, i === 2 ? 42 : 30, 6, i === 2 ? P : '#BFE9D5')).join('') : l('M266 176h20M266 190h9', G, 5) + r(281, 187, 3, 9, W);
+  s += p('M176 226h28v28h-28Z', G) + l('M204 232q14 0 14 9t-14 9', G, 6) + r(176, 232, 28, 5, W) + r(214, 246, 30, 8, D, 3) + l('M412 254q24 -22 51 -12q28 -10 51 12', now ? '#1C6E51' : '#0B4A3C', 17);
+  s += p('M560 226h44l-6 28h-32Z', W) + (now ? l('M582 226V150', GD, 6) + [[582, 168, -38, -34], [582, 178, 38, -38], [582, 198, -44, -14], [582, 200, 42, -12], [582, 156, -4, -44]].map(([x, y, a, b]) => p(`M${x} ${y}Q${x + a * .5 - b * .55} ${y + b * .5 + a * .55} ${x + a} ${y + b}Q${x + a * .5 + b * .55} ${y + b * .5 - a * .55} ${x} ${y}Z`, G)).join('') : l('M582 226V206', GD, 5) + p('M582 210C570 208 566 200 568 192C578 194 584 200 582 210ZM582 208C584 198 592 194 600 196C599 205 592 210 582 208Z', G));
+  return `<svg viewBox="0 0 640 360" preserveAspectRatio="xMidYMid slice" aria-hidden="true">${s}</svg>`;
+}
+
 export const css = `
 .scroller{background:${W};color:${D};font:500 20px/1.42 'Anek Latin',sans-serif}
 h1,h2,h3.big{font-weight:800;font-stretch:125%;letter-spacing:-.03em;line-height:.98}
@@ -62,13 +94,15 @@ a{color:${GD};text-underline-offset:3px}
 .bar{position:sticky;top:0;z-index:20;height:68px;margin-bottom:-68px;display:flex;align-items:center;gap:clamp(18px,3vw,40px);padding:0 220px 0 clamp(16px,3.3vw,48px);background:var(--bar,${P});transition:background .4s}
 .bar svg{width:54px;height:34px;display:block}.la{fill:${W};transition:fill .4s}.bar.onwhite .la{fill:${P}}
 .bar button{border:0;background:none;padding:12px 0 9px;font-weight:600;font-size:18px;color:inherit;position:relative}
-.bar nav{display:flex;gap:clamp(16px,2.6vw,36px)}
-.bar nav button::after{content:'';position:absolute;left:0;right:0;bottom:4px;height:3px;background:${D};transform:scaleX(0);transform-origin:left;transition:transform .35s cubic-bezier(.2,.8,.2,1)}
+.bar nav{display:flex;gap:clamp(4px,.8vw,14px)}.bar nav button{display:grid;justify-items:center;gap:1px;min-width:74px;height:64px;padding:8px 6px 0;font-size:16px;font-weight:700;line-height:1.1}
+.ink{position:relative;display:block;width:27px;height:27px;isolation:isolate}.ink .ic{position:absolute;inset:0;width:100%;height:100%;overflow:visible;transition:transform .4s cubic-bezier(.3,1.5,.5,1)}.ink .f{fill:var(--i)}.ink .l,.ink .c{fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}.ink .l{stroke:var(--i)}.ink .c{stroke:var(--bar,${W});stroke-width:1.5}.ink .i1{--i:${W};transform:translate(-3.500px,-2px)}.ink .i2{--i:${G};transform:translate(2.500px,2px)}.onwhite .i1,.more .i1,.who .i1{--i:${P}}.onwhite .ink,.more .ink,.who .ink{--bar:${W}}.onwhite .ink .i2,.more .i2,.who .i2{mix-blend-mode:multiply}
+button:hover>.ink .ic,[aria-current]>.ink .ic,[aria-pressed=true]>.ink .ic,.more div:hover>.ink .ic{transform:none}[aria-current]>.ink .i2{--i:${D}}
+.bar nav button::after{content:'';position:absolute;left:6px;right:6px;bottom:0;height:5px;background:${D};transform:scaleX(0);transform-origin:left;transition:transform .35s cubic-bezier(.2,.8,.2,1)}
 .bar nav button:hover::after,.bar nav button[aria-current]::after{transform:none}
 .bar .score{margin-left:auto;display:flex;align-items:center;gap:6px;font-weight:700;white-space:nowrap}
 .score i{width:14px;height:14px;border-radius:50%;border:2.5px solid ${D};transition:background .3s,transform .5s cubic-bezier(.3,2.4,.5,1)}
 .score i.on{background:${D};transform:scale(1.15)}.score span{margin-left:6px;padding-top:3px}
-.menu{display:none}
+.menu{display:none}.bar .menu{align-items:center;gap:10px}.menu .ink{--bar:var(--bar)}
 .hero{min-height:100%;background:${P};display:flex;flex-direction:column;padding-top:84px;overflow:hidden}
 .pad{padding-inline:clamp(16px,3.3vw,48px)}
 h1{font-size:9.2vw;white-space:nowrap}
@@ -143,12 +177,15 @@ input[type=range]::-moz-range-thumb{width:32px;height:32px;border-radius:50%;bac
 .belt .pic svg{position:absolute;inset:0;width:100%;height:100%}
 .belt .txt{position:relative}
 .exp{background:${W}}
-.exp .top{display:flex;justify-content:space-between;align-items:baseline;gap:8px 30px;flex-wrap:wrap;padding-block:clamp(96px,8vw,112px) 34px}
+.exp .top{display:flex;justify-content:space-between;align-items:baseline;gap:8px 30px;flex-wrap:wrap;padding-block:clamp(96px,8vw,112px) 0}
 .exp h2,.skills h2{font-size:clamp(42px,5vw,72px)}
 .exp .top p{font-size:clamp(20px,1.7vw,24px);font-weight:700}
 .pair{display:grid;grid-template-columns:1fr 1fr;color:${W}}
-.pair>div{background:${GD};padding:46px clamp(16px,3.3vw,48px) 44px;transition:background .3s}.pair>div+div{background:${D}}
-.pair h3{font-size:clamp(34px,4.45vw,64px);line-height:1.02}
+.pair{gap:0 10px}.pair>div{background:${GD};padding:38px clamp(16px,3.3vw,48px) 44px;transition:background .3s}.pair>div+div{background:${D}}
+.shots{display:grid;grid-template-columns:1fr 1fr;gap:10px;background:${W}}.shot{position:relative;aspect-ratio:640/360;overflow:hidden}.shot .tab{position:absolute;left:0;bottom:0;padding:9px 18px 5px clamp(16px,3.3vw,48px);background:${GD};color:${W};font-size:clamp(17px,1.4vw,20px);line-height:1.2;pointer-events:none}.shot+.shot .tab{background:${D}}.shot svg{position:absolute;inset:0;width:100%;height:100%}
+.dif{position:absolute;left:calc(var(--x)*1%);top:calc(var(--y)*1%);width:calc(var(--r)*1%);aspect-ratio:1;transform:translate(-50%,-50%);border:0;background:none;padding:0;border-radius:50%;cursor:pointer}.dif::before{content:'';position:absolute;inset:0;border-radius:50%;border:6px solid ${D};box-shadow:0 0 0 4px ${W},inset 0 0 0 4px ${W};opacity:0;transform:scale(1.5);transition:transform .5s cubic-bezier(.3,1.6,.5,1),opacity .2s}.dif.got::before{opacity:1;transform:none}.dif:focus-visible{outline-offset:6px}
+.exp .tally{display:flex;align-items:center;gap:14px 22px;flex-wrap:wrap;padding-block:20px;min-height:84px;font-weight:700;font-size:clamp(19px,1.6vw,23px);line-height:1.25}.tally .dots{display:flex;gap:7px}.tally .dots i{width:17px;height:17px;border-radius:50%;border:3px solid ${D};transition:background .3s,transform .5s cubic-bezier(.3,2.4,.5,1)}.tally .dots i.on{background:${G};transform:scale(1.2)}.tally p{flex:1 1 300px;margin:0}.tally .btn{min-height:46px}
+.pair h3{font-size:clamp(32px,4vw,58px);line-height:1.02}
 .pair h3 span{display:block}.pair h3 .org{margin-top:.22em}
 .hl{width:max-content;max-width:100%;margin:.34em 0 0 -.2em;padding:.18em .2em .02em;background:linear-gradient(${P},${P}) 0 0/0% 100% no-repeat;color:${W};transition:background-size .7s cubic-bezier(.7,0,.2,1),color .3s .25s}
 .hl.sm{font-size:.6em}
@@ -156,11 +193,11 @@ input[type=range]::-moz-range-thumb{width:32px;height:32px;border-radius:50%;bac
 .pair p{margin-top:8px}.pair .when{font-size:24px;font-weight:600;margin-top:22px}
 .more{display:grid;grid-template-columns:repeat(3,1fr);gap:34px 48px;padding-block:46px 60px}
 .more h3{font-weight:800;font-stretch:108%;font-size:25px;line-height:1.16;letter-spacing:-.01em}
-.more .when{color:${GD};font-weight:600;margin-top:5px}.more p{margin-top:5px;font-size:19px}
+.more .ink{width:46px;height:46px;margin:0 0 14px 5px}.more .when{color:${GD};font-weight:600;margin-top:5px}.more p{margin-top:5px;font-size:19px}
 .skills{background:${W};padding-block:84px 50px;overflow:clip}
 .who{display:flex;flex-wrap:wrap;gap:8px;margin-top:20px}
-.who button{min-height:46px;border:2.5px solid ${D};border-radius:99px;background:${W};padding:4px 18px 0;font-weight:700;font-size:17px;transition:background .2s,color .2s}
-.who button:hover{background:${P}}.who button[aria-pressed=true]{background:${D};color:${W}}
+.who button{display:inline-flex;align-items:center;gap:12px;min-height:50px;border:2.5px solid ${D};border-radius:99px;background:${W};padding:4px 18px 0;font-weight:700;font-size:17px;transition:background .2s,color .2s}
+.who .ink{width:23px;height:23px;margin:-3px 2px 0 3px}.who button:hover{background:#FFE3EE}.who [aria-pressed=true] .i2{--i:${W};mix-blend-mode:normal}.who [aria-pressed=true] .ink{--bar:${D}}.who button[aria-pressed=true]{background:${D};color:${W}}
 .venn{container-type:inline-size;position:relative;max-width:1376px;margin:18px auto 0}
 .discs{position:relative;aspect-ratio:1376/800;isolation:isolate}
 .discs>i{position:absolute;top:0;width:58.14%;aspect-ratio:1;border-radius:50%;mix-blend-mode:multiply}
@@ -179,11 +216,11 @@ input[type=range]::-moz-range-thumb{width:32px;height:32px;border-radius:50%;bac
 .contact .r{text-align:right}.mail{font-weight:700;font-size:clamp(19px,2.3vw,33px);color:${D};overflow-wrap:anywhere}
 .contact .row{display:flex;gap:10px;flex-wrap:wrap;justify-content:flex-end;margin-top:20px}
 @media(max-width:1099px){
-  .bar nav{display:none}.menu{display:block}.bar{padding-right:214px;gap:18px}
-  .bar.show nav{display:flex;flex-direction:column;gap:0;position:absolute;left:0;right:0;top:68px;background:${W};padding:10px 24px 18px;box-shadow:0 8px 0 ${D}}
-  .bar.show nav button{text-align:left;font-size:24px;padding-block:14px 10px}
+  .bar nav{display:none}.bar .menu{display:flex}.bar{padding-right:214px;gap:18px}
+  .bar.show nav{display:grid;grid-template-columns:repeat(2,1fr);gap:0;position:absolute;left:0;right:0;top:68px;background:${W};border-top:5px solid ${D};border-bottom:5px solid ${D};animation:drop .36s cubic-bezier(.2,.9,.3,1)}@keyframes drop{from{clip-path:inset(0 0 100% 0)}to{clip-path:inset(0)}}
+  .bar.show nav button{display:flex;align-items:center;justify-content:flex-start;gap:16px;height:auto;min-height:68px;padding:6px 18px 2px;font-size:19px;border-bottom:2.500px solid ${MINT}}.bar.show nav button:nth-child(odd){border-right:2.500px solid ${MINT}}.bar.show nav .ink{width:34px;height:34px;flex:none;--bar:${W}}.bar.show nav .i1{--i:${P}}.bar.show nav .i2{mix-blend-mode:multiply}.bar.show nav button::after{display:none}.bar.show nav [aria-current]{background:${P}}.bar.show nav [aria-current] .c{stroke:${P}}
   .invoice{grid-template-columns:1fr}.invoice .l{padding-bottom:40px;padding-right:clamp(16px,3.3vw,48px)}.invoice .r{padding:36px clamp(16px,5vw,60px) 60px}
-  .two,.pair{grid-template-columns:1fr}.more{grid-template-columns:1fr 1fr}
+  .two,.pair{grid-template-columns:1fr}.pair>div+div{border-top:0}.more{grid-template-columns:1fr 1fr}
 }
 @media(max-width:899px){.bar{padding-right:142px}}
 @media(max-width:699px){
@@ -191,7 +228,7 @@ input[type=range]::-moz-range-thumb{width:32px;height:32px;border-radius:50%;bac
   h1{white-space:normal;font-size:min(15.6vw,82px);line-height:.95}
   .intro{flex-direction:column}.side{align-items:stretch;flex:1 1 auto}.side>p{order:2}.finds{justify-content:flex-start}
   .bar .score span{display:none}.bar{padding-left:14px;gap:14px}.bar svg{width:44px;height:28px}
-  .more{grid-template-columns:1fr}.pair>div{padding-block:36px}
+  .shots{grid-template-columns:1fr;gap:6px}.more{grid-template-columns:1fr}.pair>div{padding-block:32px}
   .contact .r{text-align:left}.contact .row{justify-content:flex-start}
   .discs{aspect-ratio:auto;height:1010px;margin-inline:-16px}
   .discs>i{width:128%;left:-14%!important;right:auto!important}
@@ -206,9 +243,10 @@ export function mount({ root, scroller, data, resume }) {
   const ov = (a, b) => `<span class="over"><span class="sr">${a === b ? a : `${a} agreed, ${b} billed`}</span><span class="a" aria-hidden="true">${a}</span><span class="b" aria-hidden="true">${b}</span></span>`;
   const li = a => a.map(x => `<li>${x}</li>`).join('');
   const panel = j => `<h3 class="big"><span>${j.title}</span><span class="org">${j.org}</span><span class="hl">${j.city}</span><span class="hl sm">${j.kind}</span></h3><p class="when">${j.when}</p><p>${j.note}</p>`;
+  const shot = now => `<div class="shot">${desk(now)}<b class="tab">${now ? 'Noida, December' : 'Mysuru, August'}</b>${CHANGED.map((c, i) => `<button type="button" class="dif" data-dif="${i}" style="--x:${c.x};--y:${c.y};--r:${c.r}" aria-label="${c.t}, ${now ? 'Noida' : 'Mysuru'}"${now ? '' : ' tabindex="-1"'}></button>`).join('')}</div>`;
   scroller.innerHTML = `
-  <header class="bar"><button type="button" data-to="home" aria-label="Back to the puzzle">${logo}</button><button type="button" class="menu" aria-expanded="false">Menu</button>
-    <nav aria-label="Main">${[['projects', 'Projects'], ['experience', 'Experience'], ['skills', 'Skills'], ['contact', 'Contact']].map(([k, t]) => `<button type="button" data-to="${k}">${t}</button>`).join('')}<button type="button" data-cv>Résumé</button></nav>
+  <header class="bar"><button type="button" data-to="home" aria-label="Back to the puzzle">${logo}</button><button type="button" class="menu" aria-expanded="false">${ink2('sheet')}<span>Menu</span></button>
+    <nav aria-label="Main">${[['invoice', 'Invoices'], ['xray', 'X-rays'], ['belt', 'Parcels'], ['experience', 'Experience'], ['skills', 'Skills'], ['contact', 'Contact']].map(([k, t], i) => `<button type="button" data-to="${k}">${ink2(INKED[i])}${t}</button>`).join('')}<button type="button" data-cv>${ink2('cv')}Résumé</button></nav>
     <div class="score" role="status"><i></i><i></i><i></i><span>0 of 3 found</span></div></header>
   <section class="hero" data-sec="home"><h1 class="pad">${me.name}</h1>
     <div class="intro pad"><div><h2>I build AI that spots what’s wrong.</h2><p>Three things in this picture are wrong. Find one to open the project behind it.</p></div>
@@ -224,9 +262,9 @@ export function mount({ root, scroller, data, resume }) {
     <section class="belt" data-id="belt"><div class="pic"><svg viewBox="0 0 720 560" preserveAspectRatio="xMidYMid slice" aria-hidden="true"></svg></div>
       <div class="txt"><p class="where">${belt.where}</p><h2>${belt.title}</h2><p>${belt.what}</p><div class="row"><button type="button" class="btn stop">Stop the belt</button><a class="btn lt" href="${belt.code}" target="_blank" rel="noopener">Code on GitHub</a></div><p class="tools">${belt.tools.join(', ')}</p></div></section></div>
   <section class="exp" data-sec="experience"><div class="top pad"><h2>Experience</h2><p>Spot what changed in December.</p></div>
-    <div class="pair"><div>${panel(jobs.trainee)}</div><div>${panel(jobs.now)}</div></div>
-    <div class="more pad"><div><h3>${jobs.ibm.title}, ${jobs.ibm.org}</h3><p class="when">${jobs.ibm.when}</p><p>${jobs.ibm.note} ${jobs.ibm.city}.</p></div><div><h3>${school.title}</h3><p class="when">${school.when}</p><p>${school.org}. ${school.note}</p></div><div>${awards.map((a, i) => `<h3${i ? ' style="margin-top:20px"' : ''}>${a.title}</h3><p>${a.note}</p>`).join('')}</div></div></section>
-  <section class="skills pad" data-sec="skills"><h2>Skills</h2><div class="who" role="group" aria-label="Show the skills used in one project">${[invoice, xray, belt].map((p, i) => `<button type="button" aria-pressed="false" data-p="${i}">${p.title}</button>`).join('')}</div>
+    <div class="tally pad"><span class="dots" aria-hidden="true">${CHANGED.map(() => '<i></i>').join('')}</span><p role="status" class="told">Five things are different. Press one when you see it.</p><button type="button" class="btn lt circle" style="border:2.500px solid ${D}">Circle them all</button></div><div class="shots">${shot(0)}${shot(1)}</div><div class="pair"><div>${panel(jobs.trainee)}</div><div>${panel(jobs.now)}</div></div>
+    <div class="more pad"><div>${ink2('xray')}<h3>${jobs.ibm.title}, ${jobs.ibm.org}</h3><p class="when">${jobs.ibm.when}</p><p>${jobs.ibm.note} ${jobs.ibm.city}.</p></div><div>${ink2('study')}<h3>${school.title}</h3><p class="when">${school.when}</p><p>${school.org}. ${school.note}</p></div><div>${ink2('award')}${awards.map((a, i) => `<h3${i ? ' style="margin-top:20px"' : ''}>${a.title}</h3><p>${a.note}</p>`).join('')}</div></div></section>
+  <section class="skills pad" data-sec="skills"><h2>Skills</h2><div class="who" role="group" aria-label="Show the skills used in one project">${[invoice, xray, belt].map((p, i) => `<button type="button" aria-pressed="false" data-p="${i}">${ink2(INKED[i])}${p.title}</button>`).join('')}</div>
     <div class="venn"><div class="discs"><i></i><i></i></div><div class="set ag"><h3>AI agents</h3><ul>${li(skills.agents)}</ul></div><div class="set bo"><ul>${li(skills.both)}</ul><p>in both</p></div><div class="set vi"><h3>Computer vision</h3><ul>${li(skills.vision)}</ul></div></div>
     <p class="also">Also ${skills.also.join(', ').replace('Data', 'data')}</p></section>
   <section class="contact" data-sec="contact"><div class="field" data-field="clear"></div><div class="foot pad"><div><h2></h2><p class="msg"></p></div>
@@ -300,10 +338,16 @@ export function mount({ root, scroller, data, resume }) {
     setTimeout(() => s.remove(), 1100);
   }
 
+  const seen = new Set(), told = $('.told');
+  function spot(i, all) {   // a ring goes round it in both pictures, and it says what changed
+    seen.add(i); $$(`[data-dif="${i}"]`).forEach(e => e.classList.add('got')); $$('.dots i').forEach((d, n) => d.classList.toggle('on', n < seen.size)); const n = CHANGED.length - seen.size; told.textContent = all ? (n ? told.textContent : 'The view, the date, the screen, the badge and the plant. The job title is the one thing that stayed.') : `${CHANGED[i].say}${n ? '' : ' That’s all five.'}`; if (!n) $('.circle').hidden = true;
+  }
+
   // ---------- clicks ----------
   scroller.addEventListener('click', e => {
     const b = e.target.closest('button'); if (!b) { if (!e.target.closest('.card')) shut(); return; }
     if (b.classList.contains('tile')) return b.hasAttribute('data-bad') ? reveal(b) : (shut(), fine(b));
+    if (b.dataset.dif) return spot(+b.dataset.dif); if (b.classList.contains('circle')) { CHANGED.forEach((_, i) => setTimeout(() => spot(i, true), calm() ? 0 : i * 170)); return; }
     if (b.dataset.open) return openCase(b.dataset.open);
     if (b.classList.contains('all')) { shut(); [...puzzle.querySelectorAll('[data-bad]')].forEach((t, i) => setTimeout(() => t.classList.add('got'), i * 140)); 'sfp'.split('').forEach(k => found.add(k)); return score(); }
     if (b.dataset.to) { bar.classList.remove('show'); $('.menu').setAttribute('aria-expanded', 'false'); return go(b.dataset.to); }
@@ -356,7 +400,7 @@ export function mount({ root, scroller, data, resume }) {
   }
 
   // ---------- everything that follows the scroll ----------
-  const secs = $$('[data-sec]'), paper = $('.paper'), venn = $('.venn'), pair = $('.pair'), tint = { home: P, projects: W, experience: W, skills: W, contact: P };
+  const belted = $('.belt'), secs = $$('[data-sec]'), paper = $('.paper'), venn = $('.venn'), pair = $('.pair'), tint = { home: P, projects: W, experience: W, skills: W, contact: P };
   function paint() {
     const h = scroller.clientHeight, st = scroller.getBoundingClientRect().top, rel = el => el.getBoundingClientRect().top - st;
     const k = Math.round(Math.min(150, scroller.clientWidth * .09) * (1 - clamp((h - rel(paper)) / (h * .72))) ** 1.4); paper.style.setProperty('--off', calm() ? 0 : k);
@@ -365,7 +409,7 @@ export function mount({ root, scroller, data, resume }) {
     if (!scanned && rel(lungs) < h * .45) { scanned = true; const s0 = performance.now(); (function f(n) { const v = calm() ? 100 : clamp((n - s0) / 1700) * 100; scan(v); range.value = v; if (v < 100) requestAnimationFrame(f); })(s0); }
     let cur = secs[0]; for (const s of secs) if (rel(s) < h * .4) cur = s;
     const two = rel($('.two')); bar.style.setProperty('--bar', cur.dataset.sec === 'projects' && two < 34 ? P : tint[cur.dataset.sec]); bar.classList.toggle('onwhite', tint[cur.dataset.sec] === W && !(cur.dataset.sec === 'projects' && two < 34));
-    bar.querySelectorAll('nav [data-to]').forEach(b => b.dataset.to === cur.dataset.sec ? b.setAttribute('aria-current', 'true') : b.removeAttribute('aria-current'));
+    const spots = cur.dataset.sec === 'projects' ? (two < h * .4 ? (rel(belted) < h * .4 && rel(belted) > two + 40 ? ['belt'] : rel(belted) <= two + 40 ? ['xray', 'belt'] : ['xray']) : ['invoice']) : [cur.dataset.sec]; bar.querySelectorAll('nav [data-to]').forEach(b => spots.includes(b.dataset.to) ? b.setAttribute('aria-current', 'true') : b.removeAttribute('aria-current'));
     if (!raf) tick();
   }
   let q = 0; scroller.addEventListener('scroll', () => { q ||= requestAnimationFrame(() => { q = 0; paint(); }); }, { passive: true });

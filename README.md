@@ -27,6 +27,8 @@ python3 -m http.server
 Then open http://localhost:8000, and commit both `src/` and the built files.
 
 - Text and facts for four of the worlds live in `src/data.js`. Follow the thread has its own words, in `src/thread-page.js`.
+- `src/icons.js` holds one set of icons. Each world makes them from its own material: cut paper, stitches, turning blocks, flat shapes, two inks.
+- `src/fold-scene.js` builds the paper journey from Mysuru to Noida, and the small props beside each project in One sheet.
 - `src/shell.js` owns the switch, the transitions and the résumé sheet.
 - `src/img/first/` holds a picture of One sheet for each screen shape. It shows while the page loads, so replace it if that first view changes.
 - Add `?theme=thread`, `turn`, `walk` or `find` to the address to link straight to one world.

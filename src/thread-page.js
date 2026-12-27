@@ -1,3 +1,4 @@
+import { icon } from './icons.js';
 // The page itself. Pictures come in several sizes and formats, and the browser picks.
 const set = (n, ws, f) => ws.map(w => `img/thread/${n}-${w}.${f} ${w}w`).join(', ');
 export const fill = (p, n, ws) => { p.querySelector('source').srcset = set(n, ws, 'avif'); const i = p.querySelector('img'); i.srcset = set(n, ws, 'webp'); i.src = `img/thread/${n}-${ws.at(-1)}.webp`; return i; };
@@ -27,7 +28,12 @@ export const page = cvLink => ({
   </nav>
   <a class="resume" ${cvLink} aria-label="Download résumé as PDF">Résumé <svg aria-hidden="true"><use href="#download"/></svg></a>
  </div>
+  <svg class="hemline" viewBox="0 0 1000 6" preserveAspectRatio="none" aria-hidden="true"><path d="M0 3H1000"/></svg>
 </header>
+<nav class="rail" aria-label="Along the thread">
+ <svg class="spool" aria-hidden="true"><path class="holes"/><path class="sewn"/><path class="sheen"/><g class="needle"><path d="M0 -34C2.6 -32 2.6 -26 2 -20L.5 3H-.5L-2 -20C-2.6 -26 -2.6 -32 0 -34Z"/><path class="eyelet" d="M0 -30V-24"/></g></svg>
+ ${[['home', 'sheet', 'Start'], ['invoice', 'invoice', 'Invoice auditor'], ['xray', 'xray', 'Pneumonia detection'], ['parcel', 'parcel', 'Parcel inspection'], ['skills', 'skills', 'Skills'], ['experience', 'route', 'Mysore to Noida'], ['contact', 'letter', 'Say hello']].map(([id, ic, n]) => `<a href="#${id}">${icon(ic)}<span>${n}</span></a>`).join('')}
+</nav>
 `,
   flow: `
 <section id="home" data-nav="home" aria-labelledby="name">
@@ -52,7 +58,7 @@ export const page = cvLink => ({
  <svg class="cord" aria-hidden="true"><path id="seam"/><use href="#seam"/><use href="#seam"/></svg>
  <div class="work-index wrap">
    <h2 id="work">Selected <em>work</em><i class="knot"></i></h2>
-   <nav aria-label="Jump to a project"><a href="#invoice">Invoice auditor</a><a href="#xray">X-ray analysis</a><a href="#parcel">Parcel inspection</a></nav>
+   <nav aria-label="Jump to a project"><a href="#invoice">${icon('invoice')}Invoice auditor</a><a href="#xray">${icon('xray')}X-ray analysis</a><a href="#parcel">${icon('parcel')}Parcel inspection</a></nav>
  </div>
  <article id="invoice" aria-labelledby="invoiceTitle">
   <div class="project wrap">
@@ -183,9 +189,12 @@ export const page = cvLink => ({
 <linearGradient id="glass" x2="1" y2="1"><stop stop-color="#296fcd"/><stop offset=".6" stop-color="#092455"/><stop offset=".65" stop-color="#325fc0"/><stop offset=".8" stop-color="#0e2f67"/></linearGradient>
 <pattern id="hatch" patternUnits="userSpaceOnUse" width="4" height="9" patternTransform="rotate(25)"><path d="M0 0V9" stroke="#eee2bd" stroke-width="1"/></pattern></defs>
 <g fill="#061944"><circle cx="21" cy="48" r="7"/><circle cx="84" cy="48" r="7"/><circle cx="132" cy="48" r="7"/><circle cx="194" cy="48" r="7"/><circle cx="244" cy="48" r="7"/><circle cx="311" cy="48" r="7"/></g><path id="carriage" d="M2 47V14Q2 6 14 6H308Q335 6 348 21L357 33Q365 47 342 49H9Z" fill="url(#coach)" stroke="#092766" stroke-width="3"/><path d="M2 37H334L357 32" stroke="#14419c" stroke-width="4" fill="none"/><path d="M327 13Q344 15 353 30H336Z" fill="#071d44"/><path d="M108 9V47M216 9V47" stroke="#142858" stroke-width="6"/><g transform="translate(10,0)"><rect x="0" y="17" width="14" height="16" rx="2" fill="url(#glass)"/><rect x="18" y="17" width="14" height="16" rx="2" fill="url(#glass)"/><rect x="36" y="17" width="14" height="16" rx="2" fill="url(#glass)"/><rect x="54" y="17" width="14" height="16" rx="2" fill="url(#glass)"/><rect x="72" y="17" width="14" height="16" rx="2" fill="url(#glass)"/><path d="M17 16V43H35V16M53 16V43H71V16" fill="none" stroke="#4362a6" stroke-width="1.6"/></g><g transform="translate(118,0)"><rect x="0" y="17" width="14" height="16" rx="2" fill="url(#glass)"/><rect x="18" y="17" width="14" height="16" rx="2" fill="url(#glass)"/><rect x="36" y="17" width="14" height="16" rx="2" fill="url(#glass)"/><rect x="54" y="17" width="14" height="16" rx="2" fill="url(#glass)"/><rect x="72" y="17" width="14" height="16" rx="2" fill="url(#glass)"/><path d="M17 16V43H35V16M53 16V43H71V16" fill="none" stroke="#4362a6" stroke-width="1.6"/></g><g transform="translate(226,0)"><rect x="0" y="17" width="14" height="16" rx="2" fill="url(#glass)"/><rect x="18" y="17" width="14" height="16" rx="2" fill="url(#glass)"/><rect x="36" y="17" width="14" height="16" rx="2" fill="url(#glass)"/><rect x="54" y="17" width="14" height="16" rx="2" fill="url(#glass)"/><rect x="72" y="17" width="14" height="16" rx="2" fill="url(#glass)"/><path d="M17 16V43H35V16M53 16V43H71V16" fill="none" stroke="#4362a6" stroke-width="1.6"/></g><use href="#carriage" fill="url(#hatch)" opacity=".12"/><path d="M4 6H314M8 46H338" stroke="#19326c" stroke-width="2"/><path d="M4 12H323" stroke="#ed6428" stroke-width="2.5"/><path d="M348 41L355 38" stroke="#ffe7ae" stroke-width="4" stroke-linecap="round"/></svg>
+  <svg class="track holes" viewBox="0 0 1600 105" preserveAspectRatio="none" aria-hidden="true"><path d="M-5 41 C220 72 424 28 522 47 S725 120 826 58 C907 6 757 -13 769 42 C780 102 1064 25 1219 46 S1422 56 1605 34"/></svg>
   <svg class="track" viewBox="0 0 1600 105" preserveAspectRatio="none" aria-hidden="true"><path id="route" d="M-5 41 C220 72 424 28 522 47 S725 120 826 58 C907 6 757 -13 769 42 C780 102 1064 25 1219 46 S1422 56 1605 34"/><use href="#route"/><use href="#route"/></svg>
   <i class="knot"></i><i class="knot"></i>
+  <ol class="stops"><li style="left:15%"><b>3 Aug</b></li><li style="left:33%">Agentic AI stream</li><li style="left:50%"><a href="#invoice">AI Invoice Auditor</a></li><li style="left:67%">Training complete</li><li style="left:84%"><b>17 Dec</b></li></ol>
  </figure>
+ <p class="days wrap" role="status"><b>Day 1</b> <span>of training at Mysore DC</span></p>
  <div class="wrap">
   <div class="positions">
    <div><h3>Mysore DC</h3><strong>Specialist Programmer Trainee</strong><p>Infosys <span>3 Aug – 16 Dec 2026</span></p><a href="#invoice" class="textlink">Agentic AI training capstone</a></div>
@@ -193,8 +202,8 @@ export const page = cvLink => ({
   </div>
   <div class="earlier">
    <div><h3>Earlier milestones</h3><a class="textlink" ${cvLink}>Résumé (PDF) <svg aria-hidden="true"><use href="#download"/></svg></a></div>
-   <a href="#xray"><time>Jun – Aug 2025</time><strong>Project Intern · IBM</strong><span>Chest X-ray classification</span></a>
-   <a href="#parcel"><time>Aug 2022 – Jun 2026</time><strong>B.Tech in Computer Science · UPES</strong><span>Dehradun · AI and machine learning</span></a>
+   <a href="#xray">${icon('xray')}<time>Jun – Aug 2025</time><strong>Project Intern · IBM</strong><span>Chest X-ray classification</span></a>
+   <a href="#parcel">${icon('study')}<time>Aug 2022 – Jun 2026</time><strong>B.Tech in Computer Science · UPES</strong><span>Dehradun · AI and machine learning</span></a>
   </div>
  </div>
 </section>

@@ -2,6 +2,7 @@
 // Shivanshu's own design: its look, words and interactions are kept. Only the plumbing changed, so it can live beside the others.
 import { css } from './thread-css.js';
 import { page, fill } from './thread-page.js';
+import { DAYS } from './fold-scene.js';
 export { css };
 
 export async function mount({ root, scroller }) {
@@ -20,6 +21,18 @@ export async function mount({ root, scroller }) {
   try { const state = localStorage.getItem('thread-motion'); if (state) still = state === 'pause'; } catch {}
   const wake = () => { if (!frame && live) frame = requestAnimationFrame(paint); };
   const path = (el, value) => { if (el.getAttribute('d') !== value) el.setAttribute('d', value); };
+
+  // ---------- the rail: one stitch for every place, sewn as far as you've read ----------
+  const rail = $('.rail'), stops = $$('.rail a'), places = stops.map(a => $(a.hash)), sewn = $('.rail .sewn'), sheen = $('.rail .sheen'), needle = $('.needle'), hemline = $('.hemline'), days = $('.days'), stages = $$('.stops li'); let knots = [], at = -1, told = '';
+  const wave = (a, b) => { let d = `M22 ${a}`; for (let y = a, i = 0; y < b - .5; i++) { const n = Math.min(b, y + 13); d += `Q${i % 2 ? 19 : 25} ${(y + n) / 2} 22 ${n}`; y = n; } return d; };
+  function layRail() { knots = stops.map(a => a.offsetTop + a.offsetHeight / 2); path($('.rail .holes'), wave(knots[0], knots.at(-1))); }
+  function sew(tops, vh) {
+    const line = head + (vh - head) * .42; let i = 0; tops.forEach((t, n) => { if (t <= line) i = n; }); const next = tops[i + 1], f = next === undefined ? 0 : clamp((line - tops[i]) / (next - tops[i])), done = scroller.scrollTop + vh >= scroller.scrollHeight - 4; if (done) i = stops.length - 1;
+    if (i !== at) { at = i; stops.forEach((a, n) => { n === i ? a.setAttribute('aria-current', 'location') : a.removeAttribute('aria-current'); a.classList.toggle('past', n < i); }); }
+    const y = done ? knots.at(-1) : knots[i] + ((knots[i + 1] ?? knots[i]) - knots[i]) * f, d = wave(knots[0], Math.max(knots[0] + .6, y)); path(sewn, d); path(sheen, d); needle.style.transform = `translate(22px,${y.toFixed(1)}px)`;
+  }
+  // the journey is sewn while the train runs: 136 days of training, then the first day in Noida
+  function travel(t) { const x = 12 + clamp(t * 1.12) * 76; scene.style.setProperty('--sewn', x + '%'); stages.forEach(li => li.classList.toggle('on', x >= parseFloat(li.style.left) - .5)); const u = clamp((x - 15) / 67), home = x > 83.5, w = home ? 'Day 1' : `Day ${Math.max(1, Math.min(DAYS, Math.ceil(u * DAYS)))}`, k = home ? 'of my permanent role at Noida DC' : 'of training at Mysore DC'; if (w + k === told) return; told = w + k; days.firstChild.textContent = w; if (days.lastChild.textContent !== k) days.lastChild.textContent = k; days.classList.toggle('home', home); }
 
   // ---------- pictures: fetched a screen or so before you reach them ----------
   const bring = i => { const n = i.dataset.pic; if (!n) return; delete i.dataset.pic; i.onload = () => { i.style.opacity = ''; }; if (!i.closest('.weave')) { i.style.opacity = 0; i.classList.add('in'); } fill(i.parentNode, n, i.dataset.w.split(',')); };
@@ -50,7 +63,7 @@ export async function mount({ root, scroller }) {
     const goal = $('#work .knot').getBoundingClientRect(), join = narrow.matches ? hero.w * .51 : hero.k - hero.width * .11, gx = goal.left - base.left + goal.width * .5, gy = goal.top + goal.height * .5 - base.bottom;
     path($('#seam'), `M${join} -.5 C${join - 12} ${gy * .38} ${gx + 58} ${gy * .24} ${gx} ${gy}`);
     const pad = $('.receipts').getBoundingClientRect(); $$('.order .row').forEach((row, i) => { const r = row.getBoundingClientRect(); $$('.bridge')[i].style.top = (r.top + r.height * .5 - pad.top) / pad.height * 100 - 4.7 + '%'; });
-    measureSkill(true);
+    layRail(); measureSkill(true);
   }
   function drawThread(p) {
     const { w, h, x, y, k, l, right, width, bottom } = hero, a = x + dx, b = y + dy - p * 12, tail = k - width * .11; let d;
@@ -64,6 +77,7 @@ export async function mount({ root, scroller }) {
     const vh = scroller.clientHeight, sy = scroller.scrollTop, rect = scene.getBoundingClientRect(), tea = teaEl.getBoundingClientRect(), bowRect = bow.getBoundingClientRect();
     const active = sections.reduce((prev, el) => el.getBoundingClientRect().top <= head + (vh - head) * .30 ? el.dataset.nav : prev, 'home'), onNight = nights.some(el => { const r = el.getBoundingClientRect(); return r.top < head + 8 && r.bottom > head + 8; }), next = sy + vh >= scroller.scrollHeight - 4 ? 'contact' : active;
     if (current !== next) { current = next; for (const a of links) a.hash === '#' + current ? a.setAttribute('aria-current', 'location') : a.removeAttribute('aria-current'); }
+    const tops = places.map(e => e.getBoundingClientRect().top); rail.classList.toggle('out', sy > vh * .55); sew(tops, vh); hemline.style.transform = `scaleX(${clamp(sy / Math.max(1, scroller.scrollHeight - vh))})`;
     topbar.classList.toggle('solid', sy > 8);
     if (onNight !== dark) { dark = onNight; topbar.classList.toggle('dark', dark); if (theme) theme.content = dark ? '#060f32' : '#faf4eb'; }
     if (hero && sy <= hero.h + 4) {
@@ -75,7 +89,7 @@ export async function mount({ root, scroller }) {
       skillY += (targetY - skillY) * .17; const y = skillY, mid = origin + (end - origin) * .68;
       path(fiber, `M${origin} ${y} C${mid * .69} ${y} ${mid} ${y - 4} ${mid + 15} ${y + 3} S${end - 34} ${ey} ${end} ${ey}`); if (Math.abs(targetY - skillY) > .3) wake();
     }
-    if (rect.top < vh + 100 && rect.bottom > -200) { const t = still ? .53 : clamp((vh - rect.top - rect.height * .5) / Math.max(200, vh - head)); train.style.transform = `translate3d(${t * 105}%,-97%,0)`; }
+    if (rect.top < vh + 100 && rect.bottom > -200) { const t = still ? .53 : clamp((vh - rect.top - rect.height * .5) / Math.max(200, vh - head)); train.style.transform = `translate3d(${t * 105}%,-97%,0)`; travel(still ? 1 : t); }
     if (tea.top < vh + 80 && tea.bottom > 0) { const delta = still ? 0 : (clamp((vh - tea.top) / vh) - .6) * 135; path(curl, `M432 343 C418 247 ${694 - delta} 267 585 135 C${532 + delta} 58 691 -38 587 -161 C529 -232 569 -302 648 -346`); }
   }
   home.addEventListener('pointermove', e => { if (still || e.pointerType !== 'mouse') return; aimX = (e.clientX / innerWidth - .5) * 13; aimY = (e.clientY / innerHeight - .5) * 14; wake(); });

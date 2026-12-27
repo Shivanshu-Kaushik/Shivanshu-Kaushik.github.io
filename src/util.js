@@ -51,3 +51,11 @@ export async function copyText(btn, text) {
 // Run something small when the browser has a free moment.
 export const quiet = f => (self.requestIdleCallback ? requestIdleCallback(f, { timeout: 1500 }) : setTimeout(f, 60));
 export const coarse = matchMedia('(pointer:coarse)').matches;
+// A button that opens a panel. Escape, a press outside, or picking something closes it.
+export function disclose(root, btn, panel) {
+  const set = on => { if (on === !panel.hidden) return; panel.hidden = !on; btn.setAttribute('aria-expanded', on); if (on) (panel.querySelector('[aria-current]') || panel.querySelector('button')).focus({ preventScroll: true }); else if (panel.contains(root.activeElement) || !root.activeElement) btn.focus({ preventScroll: true }); };
+  btn.setAttribute('aria-expanded', 'false'); btn.addEventListener('click', () => set(panel.hidden));
+  root.addEventListener('keydown', e => { if (e.key === 'Escape' && !panel.hidden) { e.stopPropagation(); set(false); } });
+  root.addEventListener('pointerdown', e => { if (!panel.hidden && !panel.contains(e.target) && !btn.contains(e.target)) set(false); });
+  panel.addEventListener('click', e => { if (e.target.closest('button,a')) set(false); }); return set;
+}

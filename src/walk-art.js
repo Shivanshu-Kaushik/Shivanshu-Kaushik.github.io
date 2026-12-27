@@ -122,6 +122,7 @@ function agents(g, st) {
     g.at(720, 120, a, 1, () => { g.r(0, -165, L, 330, '#9FDDB0'); g.s(`M120 0H${L}`, TOM, 330, [44, 126]); g.r(0, -165, L, 62, TOM); g.r(0, 103, L, 62, TOM); });
   }
   g.f('M560 60H880L930 250H510Z', INK); g.r(380, 3020, 680, 330, INK); g.r(380, 3020, 680, 36, TOM);
+  const lit = Math.floor((st.t * 1.7 + 1.57) / Math.PI) % 8; if (!st.dom) st.steps.forEach((n, i) => { const x = 410 + (i % 3) * 211, y = 3092 + (i / 3 | 0) * 116, on = i < lit, now = i === lit - 1; g.rr(x, y, 198, 92, 14, now ? BUT : on ? '#33456F' : '#202D52'); g.t(x + 99, y + 59, n, 37, now ? INK : on ? WHT : '#9FB2DA', 700, 'center'); });
   const u = (Math.sin(st.t * 1.7) + 1) / 2, e = u * u * (3 - 2 * u), hop = Math.sin(e * Math.PI);
   agent(g, 580, 2946, GRN, 1, -6 * Math.max(0, .5 - e) * 2); agent(g, 890, 2946, VIO, -1, -6 * Math.max(0, e - .5) * 2);
   g.at(702 + e * 66, 2784 - hop * 70, (e - .5) * .5, 1, () => { g.r(-42, -54, 84, 108, WHT); g.r(-28, -36, 40, 8, INK); g.r(-28, -18, 56, 8, INK); g.r(-28, 0, 56, 8, INK); g.r(-28, 20, 34, 8, TOM); });
@@ -133,16 +134,20 @@ function stone(g, x, y, w, h, city) {
   g.f(d(18, 14), '#0A4433'); g.f(d(0, 0), WHT); g.f(`M${x} ${y + w / 2 + 14}V${y + w / 2}A${w / 2} ${w / 2} 0 0 1 ${x + w} ${y + w / 2}V${y + w / 2 + 14}Z`, BUT);
   g.t(x + w / 2, y + w / 2 - 22, city, 72, INK, 700, 'center');
 }
+const SIGNS = [[-190, 3560, .1, 'Day 1', 'Joined as a trainee', 620], [-190, 1500, .28, 'Agentic AI', 'My training stream', 580], [1590, 1900, .52, 'Capstone', 'AI Invoice Auditor', 600, BUT], [1590, 3700, .72, 'Day 136', 'Training complete', 580]];
+const LEGS = [[262, 4400, 262, 330], [262, 330, 1178, 4170], [1178, 4170, 1178, 560]], LEG = LEGS.map(([a, b, c, d]) => Math.hypot(c - a, d - b)), ALL = LEG[0] + LEG[1] + LEG[2];
+export const busAt = u => { let d = Math.max(0, Math.min(1, u)) * ALL, k = 0; while (k < 2 && d > LEG[k]) d -= LEG[k++]; const [ax, ay, bx, by] = LEGS[k], f = Math.min(1, d / LEG[k]), dir = j => Math.atan2(LEGS[j][3] - LEGS[j][1], LEGS[j][2] - LEGS[j][0]) + Math.PI / 2; let a = dir(k); const R = 260; if (k < 2 && LEG[k] - d < R) { let q = dir(k + 1); if (q - a > Math.PI) q -= 2 * Math.PI; if (a - q > Math.PI) q += 2 * Math.PI; a += (q - a) * .5 * (1 - (LEG[k] - d) / R); } else if (k && d < R) { let q = dir(k - 1); if (q - a > Math.PI) q -= 2 * Math.PI; if (a - q > Math.PI) q += 2 * Math.PI; a += (q - a) * .5 * (1 - d / R); } return [ax + (bx - ax) * f, ay + (by - ay) * f, a]; };
 const ROAD = 'M262 4500V170L1178 4330V0';
 function noida(g, st) {
-  g.s(ROAD, WHT, 344, null, 'butt', 'round'); g.s(ROAD, INK, 312, null, 'butt', 'round'); g.s(ROAD, BUT, 14, [90, 70]);
+  const R = st.far ? 'M262 5700V170L1178 4330V-1200' : ROAD; g.s(R, WHT, 344, null, 'butt', 'round'); g.s(R, INK, 312, null, 'butt', 'round'); g.s(R, BUT, 14, [90, 70]);
   for (const [x, y, k] of TREES) g.at(x, y, 0, k, () => { g.o(24, 22, 84, '#0A4433'); g.o(0, 0, 82, '#1D8A66'); g.o(-20, -22, 46, '#2BAA80'); });
   stone(g, 652, 330, 330, 600, 'Noida'); stone(g, 470, 3640, 330, 600, 'Mysuru');
   if (!st.dom) { g.t(817, 640, 'Since', 50, INK, 700, 'center'); g.t(817, 704, 'Dec 2026', 60, INK, 700, 'center'); g.t(635, 3950, 'Aug to', 50, INK, 700, 'center'); g.t(635, 4014, 'Dec 2026', 60, INK, 700, 'center'); }
+  // signs come up as you pass them
+  if (!st.dom && st.far) for (const [x, y, u, a, b, w, c] of SIGNS) { const q = Math.max(0, Math.min(1, (st.bus - u) / .035 + 1)), e = q * q * (3 - 2 * q), o = 1 + .16 * Math.sin(q * Math.PI); if (q < .02) continue; g.at(x, y, 0, e * o, () => { g.r(-w / 2 + 46, 20, 22, 190, '#0A4433'); g.r(w / 2 - 68, 20, 22, 190, '#0A4433'); g.rr(-w / 2 + 14, -166, w, 250, 20, '#0A4433'); g.rr(-w / 2, -180, w, 250, 20, c || WHT); g.t(0, -84, a, 74, INK, 700, 'center'); g.t(0, 10, b, 58, INK, 500, 'center'); }); }
   // the bus drives the road as you do
-  const u = st.bus, seg = [[262, 4400, 262, 260], [262, 260, 1178, 4240], [1178, 4240, 1178, 640]], len = [4140, 4084, 3600], tot = 11824; let d = u * tot, k = 0; while (k < 2 && d > len[k]) d -= len[k++];
-  const [ax, ay, bx, by] = seg[k], f = Math.min(1, d / len[k]), a = Math.atan2(by - ay, bx - ax) + Math.PI / 2;
-  g.at(ax + (bx - ax) * f, ay + (by - ay) * f, a, 1, () => { g.rr(-74, -150, 164, 330, 26, '#0B1228'); g.rr(-88, -168, 176, 330, 26, TOM); g.rr(-66, -140, 132, 54, 8, ICE); for (const y of [-60, -30, 0]) g.r(-66, y, 132, 10, WHT); g.rr(-66, 110, 132, 30, 8, ICE); });
+  const [bx, by, a] = busAt(st.bus);
+  g.at(bx, by, a, 1, () => { g.rr(-74, -150, 164, 330, 26, '#0B1228'); g.rr(-88, -168, 176, 330, 26, TOM); g.rr(-66, -140, 132, 54, 8, ICE); for (const y of [-60, -30, 0]) g.r(-66, y, 132, 10, WHT); g.rr(-66, 110, 132, 30, 8, ICE); });
 }
 // ---- S, study ----
 const NAMES = { 3: 'C++', 7: 'DSA', 11: 'SQL', 16: 'Machine learning', 21: 'Deep learning', 27: 'Python', 33: 'C++', 40: 'Algorithms', 47: 'Pandas' };
@@ -167,7 +172,12 @@ function you(g, st) {
   g.s('M270 0V3560C270 4060 460 4330 720 4330C980 4330 1170 4060 1170 3560V0', TOM, 340);
   for (const x of [100, 1000]) { g.r(x, 0, 340, 620, '#C9D3E3'); g.r(x, 0, 340, 60, '#9FADC4'); }
   g.s('M190 700V3560C190 4110 420 4412 720 4412C1020 4412 1250 4110 1250 3560V700', '#FF8466', 26, null, 'round');
+  if (!st.far) return; const w = (st.t * 90) % 72; g.c.lineDashOffset = -w; g.s('M270 -40C270 -330 480 -430 720 -430C960 -430 1170 -330 1170 -40', '#D6DEEB', 14, [40, 32]); g.s('M400 -30C420 -170 560 -230 720 -230C880 -230 1020 -170 1040 -30', '#D6DEEB', 14, [40, 32]); g.c.lineDashOffset = 0;
+  // whatever you send is drawn in, one after another, and clicks onto a pole
+  PULL.forEach(([kind, x, x0, y0], i) => { const p = (st.t * .17 + i / PULL.length) % 1, near = Math.min(1, p / .42), e = near ** 3, out = Math.max(0, Math.min(1, (p - .54) / .05)), tx = Math.max(-50, Math.min(50, (st.mx - 720) * .06)) * (1 - e), wob = Math.sin(st.t * 2 + i * 2) * 22 * (1 - e); g.c.globalAlpha = Math.min(1, p / .06) * (1 - out); g.at(x0 + (x - x0) * e + tx, y0 + (-86 - y0) * e + wob, (1 - e) * (.5 - (i % 3) * .4) + (near === 1 ? Math.sin(st.t * 30) * Math.max(0, .06 - (p - .42)) : 0), 1, () => kind(g)); g.c.globalAlpha = 1; });
 }
+const mail = g => { g.rr(-126, -84, 252, 168, 10, INK); g.r(-114, -72, 228, 144, WHT); g.s('M-112 -70L0 22L112 -70', INK, 14, null, 'butt', 'round'); }, sheet = g => { g.f('M-78 -100H38L80 -58V100H-78Z', INK); g.f('M-66 -88H32L68 -52V88H-66Z', BUT); g.r(-44, -40, 74, 14, INK); g.r(-44, -10, 90, 14, INK); g.r(-44, 20, 90, 14, INK); g.r(-44, 50, 50, 14, INK); }, at_ = g => { g.o(0, 0, 92, VIO); g.t(0, 38, '@', 124, WHT, 700, 'center'); }, chat = g => { g.f('M-110 -84H110V54H-10L-64 104V54H-110Z', GRN); for (const x of [-52, 0, 52]) g.o(x, -14, 16, WHT); };
+const PULL = [[mail, 270, 60, -640], [at_, 1170, 1330, -560], [sheet, 1110, 860, -760], [chat, 330, 470, -720], [mail, 1210, 1420, -720]];
 export const LETTERS = [sorting, hospital, receipt, vision, agents, noida, study, honours, you];
 // one stroke at a time, for the little map of where you've walked
 export const STROKES = [[S_PATH], ['M270 0V4500', 'M270 2250H1170', 'M1170 4500V0'], ['M720 4500V0'], ['M262 0L720 4400L1178 0'], ['M250 4500L720 120L1190 4500', 'M430 3140H1010'], ['M262 4500V100L1178 4400V0'], [S_PATH], ['M270 0V4500', 'M270 2250H1170', 'M1170 4500V0'], ['M270 0V3560C270 4060 460 4330 720 4330C980 4330 1170 4060 1170 3560V0']];
