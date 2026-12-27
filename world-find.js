@@ -179,12 +179,13 @@ input[type=range]::-moz-range-thumb{width:32px;height:32px;border-radius:50%;bac
 .contact .r{text-align:right}.mail{font-weight:700;font-size:clamp(19px,2.3vw,33px);color:${D};overflow-wrap:anywhere}
 .contact .row{display:flex;gap:10px;flex-wrap:wrap;justify-content:flex-end;margin-top:20px}
 @media(max-width:1099px){
-  .bar nav{display:none}.menu{display:block}.bar{padding-right:150px;gap:18px}
+  .bar nav{display:none}.menu{display:block}.bar{padding-right:214px;gap:18px}
   .bar.show nav{display:flex;flex-direction:column;gap:0;position:absolute;left:0;right:0;top:68px;background:${W};padding:10px 24px 18px;box-shadow:0 8px 0 ${D}}
   .bar.show nav button{text-align:left;font-size:24px;padding-block:14px 10px}
   .invoice{grid-template-columns:1fr}.invoice .l{padding-bottom:40px;padding-right:clamp(16px,3.3vw,48px)}.invoice .r{padding:36px clamp(16px,5vw,60px) 60px}
   .two,.pair{grid-template-columns:1fr}.more{grid-template-columns:1fr 1fr}
 }
+@media(max-width:899px){.bar{padding-right:142px}}
 @media(max-width:699px){
   .scroller{font-size:19px}
   h1{white-space:normal;font-size:min(15.6vw,82px);line-height:.95}

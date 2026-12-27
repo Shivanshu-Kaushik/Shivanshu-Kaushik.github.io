@@ -66,7 +66,6 @@ h1,h2,h3{font-family:${YS};font-weight:400;letter-spacing:-.02em;line-height:1}
 .four{position:absolute;left:var(--m);right:var(--m);bottom:max(24px,5vh);display:grid;grid-template-columns:repeat(4,1fr);gap:18px 30px;max-width:1300px;margin:auto}.four h3{font-size:clamp(22px,1.9vw,28px);line-height:1.12}.four p{margin-top:7px;font-size:18px}
 .say{min-height:4.3em}
 .tip{position:absolute;left:50%;bottom:18px;transform:translateX(-50%);font-weight:700;font-size:18px;pointer-events:none;transition:opacity .3s;white-space:nowrap}
-.nogl .big{position:static;clip-path:none;width:auto;height:auto;display:block;font-size:clamp(60px,13vw,190px);margin:12vh var(--m) 0}
 .narrow .me{top:14px}.narrow .me b{font-size:19px}.narrow .me span{font-size:16px}
 .narrow .strip{right:auto;left:20px;top:64px}
 .narrow .tx,.narrow .tx.l,.narrow .tx.r{left:20px;right:20px;width:auto;top:auto;bottom:20px;transform:none}.narrow .tx h2{font-size:clamp(31px,8.4vw,54px)}.narrow .tx p{font-size:18px;margin-top:10px;line-height:1.38}.narrow .tx .small{font-size:17px}.narrow .row{margin-top:14px}
@@ -74,7 +73,7 @@ h1,h2,h3{font-family:${YS};font-weight:400;letter-spacing:-.02em;line-height:1}
 .narrow .city{width:calc(50% - 28px);bottom:22px}.narrow .city.a{left:20px}.narrow .city.b{right:20px}.narrow .city p{font-size:17px;line-height:1.36}.narrow .chips .bt{font-size:16px;padding:0 11px}
 .short .me{top:12px}.short .me b{font-size:18px}.short .me span{font-size:16px;line-height:1.2}.short .tx{width:49vw;top:62px;transform:none}.short .tx.l{left:20px}.short .tx.r{right:20px}.short .tx h2{font-size:25px}.short .tx p{font-size:16px;line-height:1.28;margin-top:7px}.short .row{margin-top:9px;gap:6px}.short .bt,.short .bt.sm{min-height:44px;font-size:16px;padding:0 12px}.short .chips .bt{padding:0 9px}.short .say{min-height:0}.short .chips~.small{display:none}
 .short .four{gap:14px;bottom:14px}.short .four h3{font-size:18px}.short .four p{font-size:16px;line-height:1.25;margin-top:4px}.short .city{bottom:14px;width:42vw}.short .city h3{font-size:25px}.short .city p{font-size:16px;line-height:1.28;margin-top:4px}
-@media(max-width:1099px){.strip{right:186px}}@media(max-width:599px){.me i{display:none}.narrow .bt{padding:0 13px;font-size:17px}}.me i{font-style:normal}
+@media(max-width:1099px){.strip{right:202px}}@media(max-width:599px){.me i{display:none}.narrow .bt{padding:0 13px;font-size:17px}}.me i{font-style:normal}
 `;
 
 export async function mount({ root, scroller, data, resume }) {
@@ -117,7 +116,7 @@ export async function mount({ root, scroller, data, resume }) {
   }
   function render(s) {
     out.n = 0; models[s.i](out, s.f, x); if (s.y) out.each((a, b, c) => [a, b + s.y, c]); const { eye, V, P: Pm } = lens(s), vp = mul(Pm, V), b = out.box();
-    if (!gl) return paint(vp, eye);
+    if (!gl) return paint(vp, eye, s);
     if (gl.isContextLost()) return; const c = [(b[0] + b[3]) / 2, (b[1] + b[4]) / 2, (b[2] + b[5]) / 2], r = Math.hypot(b[3] - b[0], b[4], b[5] - b[2]) / 2 + .15, S = norm(s.sun), lvp = mul(ortho(-r, r, -r, r, .1, 40), view(c.map((v, i) => v + S[i] * 15), c)), w = Math.max(b[3] - b[0], b[5] - b[2]) + .3, h = b[4] + .02;
     const tv = mul(ortho(-w / 2, w / 2, w / 2, -w / 2, 0, h), view([c[0], h, c[2]], [c[0], 0, c[2]], [0, 0, -1]));
     gl.bindVertexArray(vao); gl.bindBuffer(gl.ARRAY_BUFFER, vb); gl.bufferSubData(gl.ARRAY_BUFFER, 0, out.a, 0, out.n * 9); gl.useProgram(P.depth.p);
@@ -129,10 +128,21 @@ export async function mount({ root, scroller, data, resume }) {
       else { gl.uniform3fv(u.at, s.at); gl.uniform1f(u.far, Math.hypot(W0, H0) / s.px * 4); gl.uniform3fv(u.g, g); gl.drawArrays(gl.TRIANGLES, 0, 3); }
     }
   }
-  function paint(vp, eye) {   // no WebGL: the same paper, back to front, without prints or shadows
-    const c = cv.getContext('2d'); if (!c) return; c.setTransform(1, 0, 0, 1, 0, 0); c.fillStyle = BG; c.fillRect(0, 0, cv.width, cv.height); const T = [];
-    for (let i = 0; i < out.n; i += 3) { const q = [0, 1, 2].map(k => { const o = (i + k) * 9, p = [out.a[o], out.a[o + 1], out.a[o + 2]], w = vp[3] * p[0] + vp[7] * p[1] + vp[11] * p[2] + vp[15]; return { p, x: ((vp[0] * p[0] + vp[4] * p[1] + vp[8] * p[2] + vp[12]) / w * .5 + .5) * cv.width, y: (.5 - (vp[1] * p[0] + vp[5] * p[1] + vp[9] * p[2] + vp[13]) / w * .5) * cv.height, w }; }); const n = norm(cross(q[1].p.map((v, k) => v - q[0].p[k]), q[2].p.map((v, k) => v - q[0].p[k]))), fr = n.reduce((t, v, k) => t + v * (eye[k] - q[0].p[k]), 0) > 0; T.push({ q, d: q[0].w + q[1].w + q[2].w, red: out.a[i * 9 + (fr ? 5 : 6)] > .5, l: .74 + .26 * Math.abs(n[1]) }); }
-    T.sort((a, b) => b.d - a.d).forEach(({ q, red, l }) => { c.beginPath(); q.forEach((v, i) => i ? c.lineTo(v.x, v.y) : c.moveTo(v.x, v.y)); c.closePath(); c.fillStyle = c.strokeStyle = red ? `rgb(${232 * l},${57 * l},${31 * l})` : `rgb(${250 * l},${250 * l},${250 * l})`; c.fill(); c.stroke(); });
+  function paint(vp, eye, s) {   // no WebGL: the same paper on a plain canvas, back to front, with its prints and one flat shadow
+    const c = cv.getContext('2d'); if (!c) return; c.setTransform(1, 0, 0, 1, 0, 0); c.fillStyle = BG; c.fillRect(0, 0, cv.width, cv.height); const T = [], A = arts[s.i], sun = norm(s.sun);
+    const at = p => { const w = vp[3] * p[0] + vp[7] * p[1] + vp[11] * p[2] + vp[15]; return [((vp[0] * p[0] + vp[4] * p[1] + vp[8] * p[2] + vp[12]) / w * .5 + .5) * cv.width, (.5 - (vp[1] * p[0] + vp[5] * p[1] + vp[9] * p[2] + vp[13]) / w * .5) * cv.height, w]; };
+    const trace = q => { c.moveTo(q[0][0], q[0][1]); c.lineTo(q[1][0], q[1][1]); c.lineTo(q[2][0], q[2][1]); c.closePath(); }, turn = q => (q[1][0] - q[0][0]) * (q[2][1] - q[0][1]) - (q[2][0] - q[0][0]) * (q[1][1] - q[0][1]);
+    c.beginPath();
+    for (let i = 0; i < out.n; i += 3) {
+      const P3 = [0, 1, 2].map(k => { const o = (i + k) * 9; return [out.a[o], out.a[o + 1], out.a[o + 2]]; }), q = P3.map(at), n = norm(cross(P3[1].map((v, k) => v - P3[0][k]), P3[2].map((v, k) => v - P3[0][k]))), fr = n.reduce((t, v, k) => t + v * (eye[k] - P3[0][k]), 0) > 0, o = i * 9, f = P3.map(p => at([p[0] - sun[0] * p[1] / sun[1], 0, p[2] - sun[2] * p[1] / sun[1]])); trace(turn(f) < 0 ? [f[0], f[2], f[1]] : f);
+      const lit = Math.abs(n[0] * sun[0] + n[1] * sun[1] + n[2] * sun[2]); T.push({ q, d: q[0][2] + q[1][2] + q[2][2], red: out.a[o + (fr ? 5 : 6)] > .5, l: .7 + .3 * lit, uv: fr && A && out.a[o + 7] > .5 && [0, 1, 2].map(k => [out.a[o + k * 9 + 3] * A.width, out.a[o + k * 9 + 4] * A.height]) });
+    }
+    c.fillStyle = 'rgba(60,80,120,.38)'; c.fill();
+    T.sort((a, b) => b.d - a.d).forEach(({ q, red, l, uv }) => {
+      c.beginPath(); trace(q); c.fillStyle = c.strokeStyle = red ? `rgb(${240 * l},${62 * l},${36 * l})` : `rgb(${255 * l},${255 * l},${255 * l})`; c.lineWidth = 1; c.fill(); c.stroke(); if (!uv || s.f < .3) return;
+      const [[u0, v0], [u1, v1], [u2, v2]] = uv, d = (u1 - u0) * (v2 - v0) - (u2 - u0) * (v1 - v0); if (Math.abs(d) < 1) return; const m = [0, 1].map(k => { const a = q[1][k] - q[0][k], b = q[2][k] - q[0][k]; return [(a * (v2 - v0) - b * (v1 - v0)) / d, (b * (u1 - u0) - a * (u2 - u0)) / d]; });
+      c.save(); c.beginPath(); trace(q); c.clip(); c.transform(m[0][0], m[1][0], m[0][1], m[1][1], q[0][0] - m[0][0] * u0 - m[0][1] * v0, q[0][1] - m[1][0] * u0 - m[1][1] * v0); c.globalAlpha = clamp((s.f - .3) / .2); c.drawImage(A, 0, 0); c.restore();
+    });
   }
 
   const cam = i => tall && i < 2 ? [CAM[i][0], 71] : CAM[i];
