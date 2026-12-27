@@ -1,0 +1,3 @@
+User-agent: *
+Allow: /
+Sitemap: https://shivanshu-kaushik.github.io/sitemap.xml

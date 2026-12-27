@@ -2,18 +2,31 @@
 
 Live at https://shivanshu-kaushik.github.io
 
-Four independent portfolios in one site, switched from the button in the top bar:
+Five independent portfolios in one site, switched from the button in the top bar. One sheet always opens first.
 
 | World | File | Idea |
 |---|---|---|
-| Spot the mistake | `world-find.js` | A puzzle. Each mistake hides a project |
-| The long way round | `world-walk.js` | A line you follow through nine places |
-| Two sides | `world-turn.js` | One solid 3D block that reads differently from each side |
 | One sheet | `world-fold.js` | A sheet of paper that folds into each project |
+| Follow the thread | `world-thread.js` | An embroidered kingfisher, and the orange thread it pulls through the page |
+| Two sides | `world-turn.js` | A solid 3D block that reads differently from each side |
+| The long way round | `world-walk.js` | Nine letters, each built from something I've done |
+| Spot the mistake | `world-find.js` | A puzzle. Each mistake hides a project |
 
-Plain HTML, CSS and JavaScript modules with Canvas and WebGL2. No framework and no build step.
+HTML, CSS and JavaScript modules with Canvas and WebGL2. No framework.
 
-- All text and facts live in `data.js`. Change them there and every world follows.
-- `shell.js` owns the switch, the transitions and the résumé sheet.
+## Changing it
 
-Run it locally with `python3 -m http.server` and open http://localhost:8000
+Edit the files in `src/`, never the ones in the main folder: those are built from it.
+
+```
+npm install
+npm run build
+python3 -m http.server
+```
+
+Then open http://localhost:8000, and commit both `src/` and the built files.
+
+- Text and facts for four of the worlds live in `src/data.js`. Follow the thread has its own words, in `src/thread-page.js`.
+- `src/shell.js` owns the switch, the transitions and the résumé sheet.
+- `src/img/first/` holds a picture of One sheet for each screen shape. It shows while the page loads, so replace it if that first view changes.
+- Add `?theme=thread`, `turn`, `walk` or `find` to the address to link straight to one world.
